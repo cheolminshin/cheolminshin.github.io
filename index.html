@@ -82,7 +82,7 @@
 
 <style>
   .pub-item { margin-bottom: 14px; }
-  .pub-links { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pub-venue a { white-space: nowrap; }
   .btn {
     padding: 4px 10px;
     border: 1px solid #ccc;
@@ -106,8 +106,10 @@ function normName(s){
     .trim()
     .replace(/,$/, "");
 }
-function btn(href, label){
-  return href ? `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>` : "";
+function pubLink(href, label) {
+  if (!href) return "";
+  const url = esc(href).replaceAll('"', "&quot;");
+  return `<a href="${url}" target="_blank" rel="noopener">[${label}]</a>`;
 }
 
 async function renderPubs() {
@@ -138,19 +140,19 @@ async function renderPubs() {
 
     // Journal link 우선순위: url -> doi
     const journalLink = p.url ? p.url : (p.doi ? `https://doi.org/${p.doi}` : "");
-    const arxivLink = p.arxiv || "";
+        const venueLine = [
+      esc(p.venue),
+      pubLink(journalLink, "Journal Link"),
+      pubLink(p.arxiv, "arXiv"),
+      pubLink(p.pdf, "PDF"),
+      pubLink(p.code, "Code")
+    ].filter(Boolean).join(" ");
 
     return `
       <div class="pub-item">
         <div><strong>${esc(p.title)}</strong> (${p.year || ""})</div>
         <div>${authorsHtml}</div>
-        <div>${esc(p.venue || "")}</div>
-        <div class="pub-links">
-          ${btn(journalLink, "Journal link")}
-          ${btn(arxivLink, "arXiv")}
-          ${btn(p.pdf || "", "PDF")}
-          ${btn(p.code || "", "Code")}
-        </div>
+        <div class="pub-venue">${venueLine}</div>
       </div>
     `;
   }).join("");
